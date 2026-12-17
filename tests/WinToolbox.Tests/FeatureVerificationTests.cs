@@ -147,4 +147,38 @@ public class FeatureVerificationTests
         Assert.Equal(0.25, zMin, 2);
         Assert.Equal(3.0, zMax, 2);
     }
+
+    [Theory]
+    [InlineData(48)]
+    [InlineData(128)]
+    public void RemoveBackground_SmallImages_RemovesBackgroundAndKeepsSubject(int size)
+    {
+        using var img = new Image<Rgba32>(size, size);
+        int margin = size / 4;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                bool inSubject = x >= margin && x < size - margin && y >= margin && y < size - margin;
+                img[x, y] = inSubject ? new Rgba32(210, 45, 45, 255) : new Rgba32(240, 245, 250, 255);
+            }
+        }
+
+        using var res = ImageProcessingService.RemoveBackground(img, new BgRemoveOptions { Tolerance = 30, Feather = 2 });
+        Assert.Equal(0, res[0, 0].A);
+        Assert.Equal(0, res[size - 1, size - 1].A);
+        Assert.True(res[size / 2, size / 2].A > 220, "Center subject should remain opaque on small image");
+    }
+
+    [Fact]
+    public void UpdateService_VersionParsingAndComparison_WorksCorrectly()
+    {
+        var v220 = UpdateService.ParseVersion("v2.2.0");
+        var v221 = UpdateService.ParseVersion("v2.2.1");
+        var v230 = UpdateService.ParseVersion("2.3.0");
+        Assert.True(UpdateService.IsNewerVersion(v221, v220));
+        Assert.True(UpdateService.IsNewerVersion(v230, v221));
+        Assert.False(UpdateService.IsNewerVersion(v220, v221));
+        Assert.False(UpdateService.IsNewerVersion(v221, v221));
+    }
 }

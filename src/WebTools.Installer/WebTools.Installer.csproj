@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>WebTools-Setup</AssemblyName>
     <RootNamespace>WebTools.Installer</RootNamespace>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
     <Product>WebTools Installer</Product>
     <Description>Easy Windows Installer for WebTools (102 Free Native Utilities)</Description>
     <ApplicationIcon>..\WinToolbox\Assets\app.ico</ApplicationIcon>

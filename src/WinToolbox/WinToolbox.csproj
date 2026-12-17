@@ -10,7 +10,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <AssemblyName>WebTools</AssemblyName>
     <RootNamespace>WinToolbox</RootNamespace>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
     <Product>WebTools</Product>
     <Description>102 Free Native Windows Utilities</Description>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>

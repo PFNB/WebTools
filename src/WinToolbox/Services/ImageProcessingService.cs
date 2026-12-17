@@ -258,7 +258,26 @@ public static class ImageProcessingService
     public static Image<Rgba32> RemoveBackgroundAi(Image<Rgba32> src, string onnxPath, int feather = 1)
     {
         const int sz = 320;
-        using var resized = src.Clone(c => c.Resize(new ResizeOptions { Size = new SixLabors.ImageSharp.Size(sz, sz), Mode = ISResizeMode.Stretch }));
+        // Letterbox into 320x320 preserving aspect ratio so small/non-square images stay sharp
+        double scale = Math.Min((double)sz / src.Width, (double)sz / src.Height);
+        int rw = Math.Clamp((int)Math.Round(src.Width * scale), 1, sz);
+        int rh = Math.Clamp((int)Math.Round(src.Height * scale), 1, sz);
+        int offX = (sz - rw) / 2;
+        int offY = (sz - rh) / 2;
+
+        // Pad with average corner color
+        var c0 = src[0, 0];
+        var c1 = src[src.Width - 1, 0];
+        var c2 = src[0, src.Height - 1];
+        var c3 = src[src.Width - 1, src.Height - 1];
+        var padColor = new Rgba32(
+            (byte)((c0.R + c1.R + c2.R + c3.R) / 4),
+            (byte)((c0.G + c1.G + c2.G + c3.G) / 4),
+            (byte)((c0.B + c1.B + c2.B + c3.B) / 4), 255);
+
+        using var canvas = new Image<Rgba32>(sz, sz, padColor);
+        using var scaled = src.Clone(c => c.Resize(new ResizeOptions { Size = new SixLabors.ImageSharp.Size(rw, rh), Mode = ISResizeMode.Stretch, Sampler = KnownResamplers.Bicubic }));
+        canvas.Mutate(c => c.DrawImage(scaled, new SixLabors.ImageSharp.Point(offX, offY), 1f));
 
         var input = new DenseTensor<float>(new[] { 1, 3, sz, sz });
         float[] mean = { 0.485f, 0.456f, 0.406f };
@@ -267,7 +286,7 @@ public static class ImageProcessingService
         {
             for (int x = 0; x < sz; x++)
             {
-                var p = resized[x, y];
+                var p = canvas[x, y];
                 input[0, 0, y, x] = (p.R / 255f - mean[0]) / std[0];
                 input[0, 1, y, x] = (p.G / 255f - mean[1]) / std[1];
                 input[0, 2, y, x] = (p.B / 255f - mean[2]) / std[2];
@@ -303,10 +322,12 @@ public static class ImageProcessingService
             for (int x = 0; x < sz; x++)
                 maskImg[x, y] = new L8((byte)Math.Clamp(mask320[y * sz + x] * 255f, 0, 255));
 
+        float blur = Math.Min(src.Width, src.Height) < 120 ? 0f : feather * 0.55f;
         maskImg.Mutate(c =>
         {
-            c.Resize(new ResizeOptions { Size = new SixLabors.ImageSharp.Size(src.Width, src.Height), Mode = ISResizeMode.Stretch, Sampler = KnownResamplers.Triangle });
-            if (feather > 0) c.GaussianBlur(feather * 0.75f);
+            c.Crop(new ISRect(offX, offY, rw, rh));
+            c.Resize(new ResizeOptions { Size = new SixLabors.ImageSharp.Size(src.Width, src.Height), Mode = ISResizeMode.Stretch, Sampler = KnownResamplers.Bicubic });
+            if (blur > 0.1f) c.GaussianBlur(blur);
         });
 
         var dst = src.Clone();
@@ -316,7 +337,11 @@ public static class ImageProcessingService
             {
                 var p = dst[x, y];
                 byte m = maskImg[x, y].PackedValue;
-                p.A = m < 22 ? (byte)0 : (byte)((p.A * m) / 255);
+                byte alpha;
+                if (m < 45) alpha = 0;
+                else if (m > 210) alpha = 255;
+                else alpha = (byte)((m - 45) * 255 / (210 - 45));
+                p.A = (byte)((p.A * alpha) / 255);
                 dst[x, y] = p;
             }
         }
@@ -338,10 +363,11 @@ public static class ImageProcessingService
         }
         else
         {
-            // Sample outer 4% border band into up to 8 dominant background clusters
+            // On small images (<256px), sample only the 1px outer perimeter so tight-cropped subjects aren't sampled
             var samples = new List<(int R, int G, int B)>();
-            int bandX = Math.Max(2, w / 25);
-            int bandY = Math.Max(2, h / 25);
+            bool isSmall = Math.Min(w, h) < 256;
+            int bandX = isSmall ? 1 : Math.Max(2, w / 25);
+            int bandY = isSmall ? 1 : Math.Max(2, h / 25);
             int stepX = Math.Max(1, w / 48);
             int stepY = Math.Max(1, h / 48);
             for (int y = 0; y < bandY; y += Math.Max(1, bandY / 3))
@@ -350,8 +376,8 @@ public static class ImageProcessingService
                 {
                     var p1 = dst[x, y];
                     var p2 = dst[x, h - 1 - y];
-                    samples.Add((p1.R, p1.G, p1.B));
-                    samples.Add((p2.R, p2.G, p2.B));
+                    if (p1.A >= 20) samples.Add((p1.R, p1.G, p1.B));
+                    if (p2.A >= 20) samples.Add((p2.R, p2.G, p2.B));
                 }
             }
             for (int x = 0; x < bandX; x += Math.Max(1, bandX / 3))
@@ -360,8 +386,8 @@ public static class ImageProcessingService
                 {
                     var p1 = dst[x, y];
                     var p2 = dst[w - 1 - x, y];
-                    samples.Add((p1.R, p1.G, p1.B));
-                    samples.Add((p2.R, p2.G, p2.B));
+                    if (p1.A >= 20) samples.Add((p1.R, p1.G, p1.B));
+                    if (p2.A >= 20) samples.Add((p2.R, p2.G, p2.B));
                 }
             }
             var buckets = samples
@@ -409,7 +435,8 @@ public static class ImageProcessingService
                 int idx = y * w + x;
                 if (visited[idx]) return;
                 visited[idx] = true;
-                if (ColorDist(dst[x, y]) <= tolDist * 1.15)
+                var px = dst[x, y];
+                if (px.A < 20 || ColorDist(px) <= tolDist * 1.15)
                 {
                     isBg[idx] = true;
                     queue.Enqueue(idx);
@@ -434,7 +461,7 @@ public static class ImageProcessingService
                 var np = dst[nx, ny];
                 double dTarget = ColorDist(np);
                 double dLocal = PerceptualDist(fromPx.R, fromPx.G, fromPx.B, np.R, np.G, np.B);
-                if (dTarget <= tolDist || (dTarget <= tolDist * 1.65 && dLocal <= localStepMax))
+                if (np.A < 20 || dTarget <= tolDist || (dTarget <= tolDist * 1.65 && dLocal <= localStepMax))
                 {
                     visited[nIdx] = true;
                     isBg[nIdx] = true;
@@ -477,7 +504,8 @@ public static class ImageProcessingService
                 {
                     int bgNeighbors = 0;
                     int total = 0;
-                    int rad = Math.Min(3, opts.Feather);
+                    int maxRad = Math.Min(w, h) < 120 ? 1 : 3;
+                    int rad = Math.Min(maxRad, opts.Feather);
                     for (int dy = -rad; dy <= rad; dy++)
                     {
                         int ny = y + dy;

@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private ToolCategory? _selectedCategory;
     private ToolDefinition? _activeTool;
     private bool _inSettings;
+    private UpdateCheckResult? _latestUpdate;
     private readonly Dictionary<string, Button> _topTabs = new();
 
     private static readonly (ToolCategory Cat, string[] Top3Ids)[] CommonByCategory =
@@ -44,6 +45,23 @@ public partial class MainWindow : Window
             ThemeManager.ApplyWindowTitleBar(this);
             var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             if (hwnd != IntPtr.Zero) MainWindowHandleReady?.Invoke(hwnd);
+        };
+
+        Loaded += async (_, _) =>
+        {
+            if (!AppSettings.Current.AutoCheckUpdates) return;
+            try
+            {
+                await Task.Delay(2000);
+                var res = await UpdateService.CheckForUpdatesAsync();
+                if (res.UpdateAvailable)
+                {
+                    _latestUpdate = res;
+                    UpdateBannerText.Text = $"WebTools {res.TagName} is available (you have v{UpdateService.CurrentVersion}).";
+                    UpdateBanner.Visibility = Visibility.Visible;
+                }
+            }
+            catch { }
         };
 
         PreviewKeyDown += (_, e) =>
@@ -581,6 +599,39 @@ public partial class MainWindow : Window
         SearchBox.Focus();
     }
 
+    private void DismissUpdateBanner_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private async void BannerInstallUpdateBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_latestUpdate == null) return;
+        if (!string.IsNullOrEmpty(_latestUpdate.InstallerUrl))
+        {
+            BannerInstallUpdateBtn.IsEnabled = false;
+            BannerInstallUpdateBtn.Content = "Downloading...";
+            try
+            {
+                await UpdateService.DownloadAndLaunchUpdateAsync(_latestUpdate.InstallerUrl, new Progress<double>(p =>
+                {
+                    UpdateBannerText.Text = $"Downloading WebTools {_latestUpdate.TagName}... {p:0}%";
+                }));
+                Application.Current.Shutdown();
+            }
+            catch (Exception ex)
+            {
+                UpdateBannerText.Text = $"Update failed: {ex.Message}";
+                BannerInstallUpdateBtn.IsEnabled = true;
+                BannerInstallUpdateBtn.Content = "Download & Install";
+            }
+        }
+        else
+        {
+            Process.Start(new ProcessStartInfo(_latestUpdate.ReleaseUrl) { UseShellExecute = true });
+        }
+    }
+
     private void BuildSettingsView()
     {
         SettingsStack.Children.Clear();
@@ -589,6 +640,81 @@ public partial class MainWindow : Window
         var title = new TextBlock { Text = "Settings", FontSize = 24, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 14) };
         title.SetResourceReference(TextBlock.ForegroundProperty, "AppTextPrimaryBrush");
         SettingsStack.Children.Add(title);
+
+        // Updates Card (Check for Updates + Auto-Update Toggle)
+        var autoUpdateToggle = UiFactory.CreateToggleSwitch("Automatically check for updates on startup", s.AutoCheckUpdates);
+        autoUpdateToggle.Click += (_, _) => { s.AutoCheckUpdates = autoUpdateToggle.IsChecked == true; s.Save(); };
+        var updateStatusLbl = UiFactory.CreateLabel($"Current version: v{UpdateService.CurrentVersion}", true, 12.5);
+        var updateBar = new ProgressBar { Height = 6, Minimum = 0, Maximum = 100, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 4) };
+        var installUpdateBtn = UiFactory.CreatePrimaryButton("Download & Install Update", "\uE896");
+        installUpdateBtn.Visibility = _latestUpdate?.UpdateAvailable == true ? Visibility.Visible : Visibility.Collapsed;
+        installUpdateBtn.Margin = new Thickness(8, 0, 0, 0);
+
+        async Task RunInstallUpdateAsync(UpdateCheckResult upd)
+        {
+            if (!string.IsNullOrEmpty(upd.InstallerUrl))
+            {
+                updateBar.Visibility = Visibility.Visible;
+                updateStatusLbl.Text = $"Downloading WebTools {upd.TagName} installer...";
+                installUpdateBtn.IsEnabled = false;
+                try
+                {
+                    await UpdateService.DownloadAndLaunchUpdateAsync(upd.InstallerUrl, new Progress<double>(p => updateBar.Value = p));
+                    Application.Current.Shutdown();
+                }
+                catch (Exception ex)
+                {
+                    updateStatusLbl.Text = $"Update download failed: {ex.Message}";
+                    installUpdateBtn.IsEnabled = true;
+                }
+            }
+            else
+            {
+                Process.Start(new ProcessStartInfo(upd.ReleaseUrl) { UseShellExecute = true });
+            }
+        }
+
+        installUpdateBtn.Click += async (_, _) =>
+        {
+            if (_latestUpdate != null) await RunInstallUpdateAsync(_latestUpdate);
+        };
+
+        var checkUpdateBtn = UiFactory.CreateSecondaryButton("Check for Updates", "\uE72C", async (_, _) =>
+        {
+            updateStatusLbl.Text = "Checking GitHub for updates...";
+            try
+            {
+                var res = await UpdateService.CheckForUpdatesAsync();
+                _latestUpdate = res;
+                if (res.UpdateAvailable)
+                {
+                    updateStatusLbl.Text = $"Update available: WebTools {res.TagName} (you have v{UpdateService.CurrentVersion}).";
+                    installUpdateBtn.Visibility = Visibility.Visible;
+                    UpdateBannerText.Text = $"WebTools {res.TagName} is available (you have v{UpdateService.CurrentVersion}).";
+                    UpdateBanner.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    updateStatusLbl.Text = $"You're up to date! (v{UpdateService.CurrentVersion})";
+                    installUpdateBtn.Visibility = Visibility.Collapsed;
+                }
+            }
+            catch (Exception ex)
+            {
+                updateStatusLbl.Text = $"Could not check for updates: {ex.Message}";
+            }
+        });
+
+        var updBtnRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 4) };
+        updBtnRow.Children.Add(checkUpdateBtn);
+        updBtnRow.Children.Add(installUpdateBtn);
+
+        var updStack = new StackPanel();
+        updStack.Children.Add(autoUpdateToggle);
+        updStack.Children.Add(updBtnRow);
+        updStack.Children.Add(updateStatusLbl);
+        updStack.Children.Add(updateBar);
+        SettingsStack.Children.Add(UiFactory.CreateCard("Updates", updStack));
 
         var themeCombo = UiFactory.CreateComboBox(new[] { "System (Windows Default)", "Light", "Dark" }, (int)s.Theme, 220);
         themeCombo.SelectionChanged += (_, _) =>

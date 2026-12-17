@@ -23,7 +23,7 @@ public sealed class BurnSubtitlesTool : UserControl
 
         var fontCombo = UiFactory.CreateComboBox(systemFonts, defaultFontIdx, 260);
         var (sizeRow, sizeSlider, _) = UiFactory.CreateSliderRow("Font Size", 12, 72, 28, 1);
-        var (outRow, outSlider, _) = UiFactory.CreateSliderRow("Outline Thickness", 0, 8, 2.5, 0.5, "0.0");
+        var (outRow, outSlider, _) = UiFactory.CreateSliderRow("Outline Thickness", 0, 8, 1.0, 0.5, "0.0");
         var colorCombo = UiFactory.CreateComboBox(new[] { "White", "Yellow", "Cyan", "Lime", "Orange", "Black" }, 0, 260);
         var outlineColorCombo = UiFactory.CreateComboBox(new[] { "Black", "Dark Gray", "White", "None" }, 0, 260);
         var posCombo = UiFactory.CreateComboBox(new[] { "Bottom", "Middle", "Top" }, 0, 260);
@@ -210,7 +210,7 @@ public sealed class BurnSubtitlesTool : UserControl
         optStack.Children.Add(boldCheck);
 
         var optCard = UiFactory.CreateCard("Subtitle Style", optStack);
-        var sumCard = UiFactory.CreateSummaryActionCard("Style", "Arial", "28px • Outline 2.5px • White", runBtn, out sumVal, out sumSub);
+        var sumCard = UiFactory.CreateSummaryActionCard("Style", "Arial", "28px • Outline 1.0px • White", runBtn, out sumVal, out sumSub);
         UpdatePreview();
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = UiFactory.CreateWorkspaceLayout(mainStack, optCard, sumCard) };
     }

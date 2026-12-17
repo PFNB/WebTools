@@ -22,6 +22,7 @@ public sealed class AppSettings
     public string OllamaModel { get; set; } = "llama3.2";
     public string YtDlpPath { get; set; } = "";
     public string WhisperCliPath { get; set; } = "";
+    public bool AutoCheckUpdates { get; set; } = true;
 
     private static AppSettings? _current;
     public static AppSettings Current => _current ??= Load();

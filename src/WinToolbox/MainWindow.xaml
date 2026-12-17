@@ -134,6 +134,32 @@
             </DockPanel>
         </Border>
 
+        <!-- Subtle Auto-Update Notification Bar -->
+        <Border x:Name="UpdateBanner"
+                DockPanel.Dock="Top"
+                Visibility="Collapsed"
+                Background="#005FB8"
+                Padding="16,8">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BannerInstallUpdateBtn"
+                            Content="Download &amp; Install"
+                            Padding="12,4" FontSize="12" FontWeight="SemiBold"
+                            Background="#FFFFFF" Foreground="#005FB8" BorderThickness="0"
+                            Cursor="Hand" Margin="0,0,8,0"
+                            Click="BannerInstallUpdateBtn_Click" />
+                    <Button Content="&#xE711;" FontFamily="{DynamicResource IconFont}"
+                            FontSize="11" Padding="6,4" Background="Transparent"
+                            Foreground="#E5E7EB" BorderThickness="0" Cursor="Hand"
+                            ToolTip="Dismiss" Click="DismissUpdateBanner_Click" />
+                </StackPanel>
+                <TextBlock x:Name="UpdateBannerText"
+                           Text="A new version of WebTools is available."
+                           Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
         <!-- Main Workspace -->
         <Grid Background="{DynamicResource AppBgBrush}">
             <!-- Dashboard / Category / Search View -->

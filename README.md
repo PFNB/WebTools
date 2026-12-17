@@ -15,8 +15,8 @@
 
 Grab the latest Windows 10/11 (x64) build from [**Releases**](https://github.com/PFNB/WebTools/releases/latest) — both builds are **self-contained** (no `.NET` installation required):
 
-- **Easy Windows Installer (`WebTools-2.2.0-Setup-win-x64.exe`)** — Recommended. One-click per-user install (no admin prompt), Start Menu & Desktop shortcuts, and built-in Windows uninstaller.
-- **Portable Version (`WebTools-2.2.0-Portable-win-x64.zip`)** — Unzip anywhere and run `WebTools.exe` with no installation needed.
+- **Easy Windows Installer (`WebTools-2.2.1-Setup-win-x64.exe`)** — Recommended. One-click per-user install (no admin prompt), Start Menu & Desktop shortcuts, and built-in Windows uninstaller.
+- **Portable Version (`WebTools-2.2.1-Portable-win-x64.zip`)** — Unzip anywhere and run `WebTools.exe` with no installation needed.
 
 ---
 

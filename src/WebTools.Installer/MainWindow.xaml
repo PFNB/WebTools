@@ -47,7 +47,7 @@
                 </Canvas>
             </Viewbox>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Install WebTools 2.2.0" FontSize="20" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                <TextBlock Text="Install WebTools 2.2.1" FontSize="20" FontWeight="SemiBold" Foreground="#FFFFFF" />
                 <TextBlock Text="Free Windows alternative to Toolbox for Mac — 102 native utilities"
                            FontSize="12.5" Foreground="#9CA3AF" Margin="0,2,0,0" />
             </StackPanel>

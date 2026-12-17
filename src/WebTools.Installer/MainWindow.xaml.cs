@@ -111,7 +111,7 @@ public partial class MainWindow : Window
                 using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\WebTools"))
                 {
                     key.SetValue("DisplayName", "WebTools");
-                    key.SetValue("DisplayVersion", "2.2.0");
+                    key.SetValue("DisplayVersion", "2.2.1");
                     key.SetValue("Publisher", "WebTools");
                     key.SetValue("InstallLocation", targetDir);
                     key.SetValue("DisplayIcon", exePath);
