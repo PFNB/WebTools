@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>WebTools-Setup</AssemblyName>
+    <RootNamespace>WebTools.Installer</RootNamespace>
+    <Version>2.2.0</Version>
+    <Product>WebTools Installer</Product>
+    <Description>Easy Windows Installer for WebTools (102 Free Native Utilities)</Description>
+    <ApplicationIcon>..\WinToolbox\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\WinToolbox\Assets\app.ico" Link="app.ico" />
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" Condition="'$(PayloadZip)' != '' and Exists('$(PayloadZip)')" />
+  </ItemGroup>
+</Project>
