@@ -5,8 +5,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/WinKit;component/Theme/LightTheme.xaml" />
-                <ResourceDictionary Source="pack://application:,,,/WinKit;component/Theme/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/WebTools;component/Theme/LightTheme.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/WebTools;component/Theme/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

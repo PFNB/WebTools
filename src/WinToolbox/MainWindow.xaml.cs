@@ -647,7 +647,7 @@ public partial class MainWindow : Window
             try
             {
                 intBanner.ShowInfo("Downloading latest yt-dlp.exe from GitHub...");
-                string toolsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kitbox", "tools");
+                string toolsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WebTools", "tools");
                 Directory.CreateDirectory(toolsDir);
                 string dst = Path.Combine(toolsDir, "yt-dlp.exe");
                 using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
@@ -681,12 +681,12 @@ public partial class MainWindow : Window
         resetStack.Children.Add(UiFactory.CreateSecondaryButton("Clear Recent History", null, (_, _) =>
         {
             s.RecentToolIds.Clear(); s.Save();
-            MessageBox.Show("Recent history cleared.", "Kitbox");
+            MessageBox.Show("Recent history cleared.", "WebTools");
         }));
         var clearPin = UiFactory.CreateSecondaryButton("Clear Favorites", null, (_, _) =>
         {
             s.PinnedToolIds.Clear(); s.Save();
-            MessageBox.Show("Favorites cleared.", "Kitbox");
+            MessageBox.Show("Favorites cleared.", "WebTools");
         });
         clearPin.Margin = new Thickness(8, 0, 0, 0);
         resetStack.Children.Add(clearPin);

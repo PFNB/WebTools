@@ -8,10 +8,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
-    <AssemblyName>WinKit</AssemblyName>
+    <AssemblyName>WebTools</AssemblyName>
     <RootNamespace>WinToolbox</RootNamespace>
     <Version>2.2.0</Version>
-    <Product>WinKit</Product>
+    <Product>WebTools</Product>
     <Description>102 Free Native Windows Utilities</Description>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>

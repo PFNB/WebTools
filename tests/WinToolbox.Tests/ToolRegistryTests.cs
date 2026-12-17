@@ -39,11 +39,11 @@ public class ToolRegistryTests
                     var app = new Application();
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary
                     {
-                        Source = new Uri("pack://application:,,,/WinKit;component/Theme/LightTheme.xaml", UriKind.Absolute)
+                        Source = new Uri("pack://application:,,,/WebTools;component/Theme/LightTheme.xaml", UriKind.Absolute)
                     });
                     app.Resources.MergedDictionaries.Add(new ResourceDictionary
                     {
-                        Source = new Uri("pack://application:,,,/WinKit;component/Theme/Controls.xaml", UriKind.Absolute)
+                        Source = new Uri("pack://application:,,,/WebTools;component/Theme/Controls.xaml", UriKind.Absolute)
                     });
                 }
 

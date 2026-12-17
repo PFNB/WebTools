@@ -82,7 +82,7 @@ public class FeatureVerificationTests
             {
                 try
                 {
-                    var wm = ImageProcessingService.RenderWatermark(bmp, "© WinKit", Colors.White, 24, null, 0.6, -15, WatermarkPosition.Center);
+                    var wm = ImageProcessingService.RenderWatermark(bmp, "© WebTools", Colors.White, 24, null, 0.6, -15, WatermarkPosition.Center);
                     outW = wm.PixelWidth;
                 }
                 catch (Exception ex) { staErr = ex; }

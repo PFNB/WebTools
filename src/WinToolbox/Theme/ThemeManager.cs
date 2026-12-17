@@ -57,8 +57,8 @@ public static class ThemeManager
         catch { }
 
         var targetUri = new Uri(dark
-            ? "pack://application:,,,/WinKit;component/Theme/DarkTheme.xaml"
-            : "pack://application:,,,/WinKit;component/Theme/LightTheme.xaml",
+            ? "pack://application:,,,/WebTools;component/Theme/DarkTheme.xaml"
+            : "pack://application:,,,/WebTools;component/Theme/LightTheme.xaml",
             UriKind.Absolute);
 
         var dicts = app.Resources.MergedDictionaries;

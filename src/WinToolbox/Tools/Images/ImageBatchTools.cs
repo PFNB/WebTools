@@ -303,7 +303,7 @@ public sealed class WatermarkTool : UserControl
     public WatermarkTool()
     {
         var picker = UiFactory.CreateMultiFilePicker("Images to Watermark", "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp|All|*.*", false);
-        var textBox = UiFactory.CreateTextBox("© Your Name", "© WinKit");
+        var textBox = UiFactory.CreateTextBox("© Your Name", "© WebTools");
         var logoPicker = UiFactory.CreateFilePicker("Optional Logo PNG (leave empty for text)", "PNG/Images|*.png;*.jpg;*.webp|All|*.*");
         var posCombo = UiFactory.CreateComboBox(Enum.GetNames<WatermarkPosition>(), 8 /* BottomRight */, 220);
         var colorCombo = UiFactory.CreateComboBox(new[] { "White", "Black", "Red", "Blue", "Yellow" }, 0, 220);
