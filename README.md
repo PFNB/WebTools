@@ -1,6 +1,6 @@
 # WebTools
 
-**This is a free, open-source Windows alternative to Toolbox for Mac** — all 102 utilities in one lightweight, native Windows 10 & 11 app, running 100% locally on your PC.
+**This is a free, open-source Windows alternative to Toolbox for Mac, because why would you want to pay for vibecoded software when you can whip an AI into making it yourself for free** - all 102 utilities in one lightweight, native Windows 10 & 11 app, running 100% locally on your PC.
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows)
 ![.NET 9](https://img.shields.io/badge/.NET-9.0%20WPF-512BD4?style=flat-square&logo=dotnet)
