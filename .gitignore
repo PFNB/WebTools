@@ -1,0 +1,20 @@
+# Build outputs
+bin/
+obj/
+dist/
+out/
+TestResults/
+
+# IDE & user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Logs & temp
+*.log
+*.tmp
+*.downloading

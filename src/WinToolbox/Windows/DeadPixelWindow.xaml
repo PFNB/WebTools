@@ -1,0 +1,25 @@
+<Window x:Class="WinToolbox.Windows.DeadPixelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Cursor="None">
+    <Grid x:Name="Surface">
+        <Border x:Name="HudPanel"
+                Background="#BB181818"
+                CornerRadius="8"
+                Padding="16,10"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,24,0,0">
+            <StackPanel>
+                <TextBlock x:Name="PatternTitle" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Click or Space: Next  •  ←/→: Cycle  •  H: Toggle Hint  •  Esc: Exit"
+                           Foreground="#DDDDDD" FontSize="12" Margin="0,4,0,0" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
